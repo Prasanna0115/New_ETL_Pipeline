@@ -1,4 +1,4 @@
-﻿# Ecommerce ETL: UCI Online Retail
+﻿# New_ETL_Pipeline: Ecommerce ETL
 
 A small, VS Code-ready Python ETL project. It extracts the UCI Online Retail transaction data, cleans line items, calculates revenue, and writes curated transaction and sales summary CSVs.
 
