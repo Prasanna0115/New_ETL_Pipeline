@@ -1,0 +1,19 @@
+﻿{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "ETL: sample data",
+      "type": "shell",
+      "command": "python -m src.etl --input data/raw/online_retail_sample.csv",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "ETL: download full dataset",
+      "type": "shell",
+      "command": "python -m src.etl --download",
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}

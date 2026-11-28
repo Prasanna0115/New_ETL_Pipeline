@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+*.py[cod]
+.env
+.vscode/*.log
+data/raw/OnlineRetail.xlsx
+data/processed/*.csv
