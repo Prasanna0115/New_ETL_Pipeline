@@ -2,6 +2,9 @@
 
 import argparse
 from pathlib import Path
+import time
+import zipfile
+from urllib.error import URLError
 from urllib.request import urlopen
 
 import pandas as pd
@@ -13,11 +16,33 @@ REQUIRED = ["InvoiceNo", "StockCode", "Description", "Quantity", "InvoiceDate", 
 
 def download_source(destination: Path) -> Path:
     destination.parent.mkdir(parents=True, exist_ok=True)
+    if destination.is_file() and zipfile.is_zipfile(destination):
+        print(f"Using existing UCI workbook: {destination}")
+        return destination
+
+    temporary = destination.with_suffix(destination.suffix + ".part")
     print(f"Downloading UCI source to {destination} ...")
-    with urlopen(UCI_XLSX_URL, timeout=60) as response, destination.open("wb") as output:
-        while chunk := response.read(1024 * 1024):
-            output.write(chunk)
-    return destination
+    last_error: Exception | None = None
+    for attempt in range(1, 4):
+        try:
+            with urlopen(UCI_XLSX_URL, timeout=240) as response, temporary.open("wb") as output:
+                while chunk := response.read(1024 * 1024):
+                    output.write(chunk)
+            if not zipfile.is_zipfile(temporary):
+                raise ValueError("The downloaded file is incomplete or is not a valid Excel workbook.")
+            temporary.replace(destination)
+            return destination
+        except (OSError, URLError, ValueError) as error:
+            last_error = error
+            temporary.unlink(missing_ok=True)
+            if attempt < 3:
+                print(f"Download attempt {attempt} failed ({error}); retrying in 3 seconds...")
+                time.sleep(3)
+    raise RuntimeError(
+        "Could not download a complete UCI workbook after 3 attempts. "
+        "Check your internet connection and run `python -m src.etl --download` again, "
+        "or use the included sample with `python -m src.etl --input data/raw/online_retail_sample.csv`."
+    ) from last_error
 
 
 def load_source(path: Path) -> pd.DataFrame:
@@ -84,7 +109,11 @@ def main() -> None:
     elif args.input:
         source = args.input if args.input.is_absolute() else ROOT / args.input
     else:
-        parser.error("Provide --input PATH or use --download")
+        full_source = ROOT / "data" / "raw" / "OnlineRetail.xlsx"
+        sample_source = ROOT / "data" / "raw" / "online_retail_sample.csv"
+        source = full_source if full_source.is_file() and zipfile.is_zipfile(full_source) else sample_source
+        if source == sample_source:
+            print("No valid full workbook specified; running the included sample. Use --download for all UCI rows.")
     run(source, args.output_dir if args.output_dir.is_absolute() else ROOT / args.output_dir)
 
 
