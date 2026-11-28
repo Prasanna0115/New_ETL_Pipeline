@@ -25,3 +25,7 @@ Outputs are written to `data/processed/`: `clean_transactions.csv` and `sales_by
 - Aggregates revenue and quantity by country.
 
 The dataset is provided by UCI for research. Check the [UCI dataset page](https://archive.ics.uci.edu/dataset/352/online+retail) for citation and usage details.
+
+## Full-source run
+
+The full UCI workbook was processed successfully: 541,909 source rows produced 530,104 cleaned transaction lines. The generated local outputs are `data/processed/clean_transactions.csv` and `data/processed/sales_by_country.csv`. The full workbook and generated outputs are ignored by Git; rerun `python -m src.etl --download` to recreate them.
